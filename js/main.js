@@ -1,16 +1,16 @@
 // 화면, 입력, 지도 패널, 메인 루프
 import * as THREE from 'three';
 import RAPIER from 'rapier';
-import { S } from './state.js?v=20261205015818';
-import { renderer, camera, controls, render, setQuality, Q, QUALITY, canvas } from './engine.js?v=20261205015818';
-import { dustFx, bitFx, fireFx, shake, audio, hit, tone } from './fx.js?v=20261205015818';
-import { buildSchool, stepPhysics, syncDyn, supportTick, groundPoint, WALL_STYLES } from './school.js?v=20261205015818';
-import { loadAerial } from './aerial.js?v=20261205015818';
-import { WEAPONS, selectWeapon, weaponDown, weaponUp, updateWeapons, setToast, prewarm, cdLeft } from './weapons.js?v=20261205015818';
-import { E, SKILLS, skillCost } from './economy.js?v=20261205015818';
-import { fetchArea, parseArea, buildAt, demoSchool, schoolPnu } from './osm.js?v=20261205015818';
-import { camTarget } from './textures.js?v=20261205015818';
-import { getKey, setKey, savedKey, vworldBuildings, vworldBldgInfo, vworldParcel } from './vworld.js?v=20261205015818';
+import { S } from './state.js?v=20261205045241';
+import { renderer, camera, controls, render, setQuality, Q, QUALITY, canvas } from './engine.js?v=20261205045241';
+import { dustFx, bitFx, fireFx, shake, audio, hit, tone, fxTick } from './fx.js?v=20261205045241';
+import { buildSchool, stepPhysics, syncDyn, supportTick, groundPoint, WALL_STYLES } from './school.js?v=20261205045241';
+import { loadAerial } from './aerial.js?v=20261205045241';
+import { WEAPONS, selectWeapon, weaponDown, weaponUp, updateWeapons, setToast, prewarm, cdLeft } from './weapons.js?v=20261205045241';
+import { E, SKILLS, skillCost } from './economy.js?v=20261205045241';
+import { fetchArea, parseArea, buildAt, demoSchool, schoolPnu } from './osm.js?v=20261205045241';
+import { camTarget } from './textures.js?v=20261205045241';
+import { getKey, setKey, savedKey, vworldBuildings, vworldBldgInfo, vworldParcel } from './vworld.js?v=20261205045241';
 
 const $ = s => document.querySelector(s);
 const loadMsg = s => { $('#loadmsg').textContent = s; };
@@ -43,7 +43,7 @@ function updateHud() {
     const unlocked = E.clear(S.DATA.name);
     toast(`완파! +${bonus.toLocaleString('ko-KR')}코인`, true);
     if (unlocked) setTimeout(() => toast('비밀 무기 해금: 제육볶음의 독가스 살포!!', true), 2800);
-    refreshTools();
+    renderDock();
   }
   refreshTools(true);
 }
@@ -52,43 +52,65 @@ function updateHud() {
 const tools = $('#tools');
 const tier = w => w.secret ? 'secret' : w.price >= 15000 ? 'legend' : w.price >= 5000 ? 'epic' : w.price >= 1000 ? 'rare' : 'common';
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-WEAPONS.forEach(w => {
-  const b = document.createElement('button');
-  b.className = 'tool ' + tier(w); b.dataset.t = w.id;
-  b.innerHTML = `<span class="k"></span><span class="ic">${w.icon}${LOCK}</span><span class="n"></span><span class="pr"></span><i class="cd"></i>`;
-  b.onclick = () => clickTool(w);
-  tools.append(b);
-});
-let armed = null, armT = 0;
-function clickTool(w) {
-  if (w.secret && !E.owns(w.id)) { toast(`방산중학교를 10번 완파하면 열려 (${E.bangsan}/10)`, true); return; }
-  if (!E.owns(w.id)) {
-    if (E.coins < w.price) { toast(`${(w.price - E.coins).toLocaleString('ko-KR')}코인 더 모아야 해`, true); return; }
-    if (armed !== w.id || performance.now() - armT > 3000) { armed = w.id; armT = performance.now(); toast(`한 번 더 누르면 ${w.price.toLocaleString('ko-KR')}코인으로 구매`, true); return; }
-    armed = null;
-    if (E.buy(w.id, w.price)) { toast(`${w.name} 구매!`); tone(600, 1200, 0.25, 0.2, 'triangle'); refreshTools(); updateHud(); }
-    return;
-  }
-  pickWeapon(w.id);
-}
+const TIER_NAME = { common: '일반', rare: '레어', epic: '에픽', legend: '전설', secret: '비밀' };
 function ownedList() { return WEAPONS.filter(w => E.owns(w.id)); }
+// 아래 무기 막대: 가지고 있는 무기만
+function renderDock() {
+  tools.innerHTML = '';
+  ownedList().forEach((w, i) => {
+    const b = document.createElement('button');
+    b.className = 'tool ' + tier(w) + (w.id === S.weapon ? ' on' : ''); b.dataset.t = w.id;
+    b.innerHTML = `<span class="k">${i < 10 ? (i + 1) % 10 : ''}</span><span class="ic">${w.icon}</span><span class="n"></span><i class="cd"></i>`;
+    b.querySelector('.n').textContent = w.name;
+    b.title = `${w.name} · 쿨타임 ${w.cd ? w.cd + '초' : '없음'}${w.holdMax ? ` · 최대 ${w.holdMax}초 사용` : ''}`;
+    b.onclick = () => pickWeapon(w.id);
+    tools.append(b);
+  });
+  const shop = document.createElement('button');
+  shop.className = 'tool shopbtn'; shop.innerHTML = '<span class="ic"><svg viewBox="0 0 40 40"><path d="M6 14h28l-3 20H9z" fill="#ffd400" stroke="#1a1a1a" stroke-width="2"/><path d="M14 14a6 6 0 0 1 12 0" fill="none" stroke="#1a1a1a" stroke-width="2.4"/></svg></span><span class="n">상점 B</span>';
+  shop.onclick = () => openShop(true);
+  tools.append(shop);
+}
 function refreshTools(cdOnly) {
-  const owned = ownedList();
   for (const b of tools.children) {
-    const w = WEAPONS.find(x => x.id === b.dataset.t), own = E.owns(w.id);
+    const w = WEAPONS.find(x => x.id === b.dataset.t); if (!w) continue;
     const c = cdLeft(w.id);
     b.querySelector('.cd').style.setProperty('--p', (c.frac * 100).toFixed(1) + '%');
     b.classList.toggle('hold', !!c.hold);
-    if (cdOnly) continue;
-    b.classList.toggle('locked', !own);
-    b.classList.toggle('afford', !own && !w.secret && E.coins >= w.price);
-    const i = owned.indexOf(w);
-    b.querySelector('.k').textContent = own && i < 10 ? (i + 1) % 10 : '';
-    b.querySelector('.n').textContent = w.secret && !own ? '???' : w.name;
-    b.querySelector('.pr').textContent = own ? '' : w.secret ? `방산중 ${E.bangsan}/10` : w.price.toLocaleString('ko-KR');
-    b.title = w.secret && !own ? '비밀 무기' : `${w.name} · 쿨타임 ${w.cd ? w.cd + '초' : '없음'}${w.holdMax ? ` · 최대 ${w.holdMax}초 사용` : ''}`;
+  }
+  if (!cdOnly && !$('#shop').hidden) renderShop();
+}
+/* ---------- 상점 ---------- */
+let shopTier = 'all';
+function renderShop() {
+  $('#shcoins').textContent = E.coins.toLocaleString('ko-KR');
+  $('#shcount').textContent = `${ownedList().length}/${WEAPONS.length}`;
+  document.querySelectorAll('#shtabs button').forEach(b => b.classList.toggle('on', b.dataset.k === shopTier));
+  const grid = $('#shopgrid'); grid.innerHTML = '';
+  for (const w of WEAPONS) {
+    const tr = tier(w); if (shopTier !== 'all' && shopTier !== tr) continue;
+    const own = E.owns(w.id), hidden = w.secret && !own;
+    const card = document.createElement('div'); card.className = `scard ${tr}${own ? ' own' : ''}`;
+    card.innerHTML = `<span class="ic">${hidden ? '<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="24" fill="#7dff4a">?</text></svg>' : w.icon}</span><div class="sinfo"><b></b><small class="tr"></small><p></p><small class="st"></small></div><button type="button" class="btn sm"></button>`;
+    card.querySelector('b').textContent = hidden ? '???' : w.name;
+    card.querySelector('.tr').textContent = TIER_NAME[tr];
+    card.querySelector('p').textContent = hidden ? '조건을 채우면 열리는 비밀 무기' : w.hint;
+    card.querySelector('.st').textContent = hidden ? `방산중학교 완파 ${E.bangsan}/10` : `쿨타임 ${w.cd ? (w.cd * E.cdMul).toFixed(1) + '초' : '없음'}${w.holdMax ? ` · 최대 ${w.holdMax}초` : ''}`;
+    const btn = card.querySelector('button');
+    if (own) { btn.textContent = w.id === S.weapon ? '사용 중' : '들기'; btn.classList.add('ghost'); btn.onclick = () => { pickWeapon(w.id); openShop(false); }; }
+    else if (w.secret) { btn.textContent = '잠김'; btn.disabled = true; }
+    else {
+      btn.textContent = `${w.price.toLocaleString('ko-KR')}코인`;
+      btn.classList.toggle('go', E.coins >= w.price); btn.disabled = E.coins < w.price;
+      btn.onclick = () => { if (E.buy(w.id, w.price)) { toast(`${w.name} 구매!`); tone(600, 1200, 0.25, 0.2, 'triangle'); renderDock(); pickWeapon(w.id); updateHud(); renderShop(); } };
+    }
+    grid.append(card);
   }
 }
+function openShop(open) { $('#shop').hidden = !open; if (open) { openSkills(false); renderShop(); } }
+$('#shclose').onclick = () => openShop(false);
+document.querySelectorAll('#shtabs button').forEach(b => b.onclick = () => { shopTier = b.dataset.k; renderShop(); });
+$('#bshop').onclick = () => openShop($('#shop').hidden);
 function pickWeapon(id) {
   if (!E.owns(id)) return;
   selectWeapon(id);
@@ -98,7 +120,7 @@ function pickWeapon(id) {
   const el = tools.querySelector(`[data-t=${id}]`); if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 S.weapon = 'ball';
-refreshTools();
+renderDock();
 
 /* ---------- 스킬 트리 ---------- */
 function renderSkills() {
@@ -122,7 +144,7 @@ function renderSkills() {
     box.append(col);
   }
 }
-function openSkills(open) { $('#skills').hidden = !open; if (open) renderSkills(); }
+function openSkills(open) { $('#skills').hidden = !open; if (open) { $('#shop').hidden = true; renderSkills(); } }
 $('#bskill').onclick = () => openSkills($('#skills').hidden);
 $('#skclose').onclick = () => openSkills(false);
 function setQ(name) { setQuality(name); $('#bq').textContent = '그래픽 ' + QUALITY[name].label; }
@@ -138,7 +160,8 @@ addEventListener('keydown', e => {
   if (m) { const i = (+m[1] + 9) % 10; if (own[i]) pickWeapon(own[i].id); }
   if (e.code === 'BracketLeft' || e.code === 'BracketRight') { const i = own.findIndex(w => w.id === S.weapon), n = own.length; pickWeapon(own[(i + (e.code === 'BracketRight' ? 1 : -1) + n) % n].id); }
   if (e.code === 'KeyK') openSkills($('#skills').hidden);
-  if (e.code === 'Escape') openSkills(false);
+  if (e.code === 'KeyB') openShop($('#shop').hidden);
+  if (e.code === 'Escape') { openSkills(false); openShop(false); }
   if (e.code === 'KeyR' && pctNow() >= 90) rebuild();
   if (e.code === 'KeyT') toggleSlow();
   if (e.code === 'KeyG') $('#bq').click();
@@ -521,7 +544,7 @@ function tick(real) {
     popT += real;
     if (popT > 0.35) { popT = 0; if (S.coinTick > 0 && S.playing) { pop(`+${S.coinTick.toLocaleString('ko-KR')}`, hit.at); S.coinTick = 0; } }
   }
-  dustFx.update(dt); bitFx.update(dt); fireFx.update(dt);
+  dustFx.update(dt); bitFx.update(dt); fireFx.update(dt); fxTick(dt);
   camera.position.sub(lastShake);
   controls.autoRotate = !S.playing; controls.autoRotateSpeed = 0.5;
   controls.update();

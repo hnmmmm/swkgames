@@ -129,6 +129,24 @@ input:focus,button:focus-visible{outline:3px solid var(--hz);outline-offset:1px}
 #skills{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(760px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;
   background:radial-gradient(120% 80% at 30% 10%,var(--board2),var(--board));border:10px solid var(--wood);border-radius:8px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #skills[hidden]{display:none}
+#shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(980px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto;display:grid;gap:10px;
+  background:radial-gradient(120% 80% at 30% 10%,var(--board2),var(--board));border:10px solid var(--wood);border-radius:8px;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#shop[hidden]{display:none}
+#shtabs .btn.on{background:var(--hz)}
+#shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.scard{--tc:#8fa3b8;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 10px;align-items:start;padding:10px;border-radius:10px;border:2px solid var(--tc);background:rgba(0,0,0,.25)}
+.scard.rare{--tc:#4ea3ff}.scard.epic{--tc:#ff9f1c}.scard.legend{--tc:#ff4d4d}.scard.secret{--tc:#7dff4a}
+.scard.own{background:rgba(125,255,74,.08)}
+.scard .ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 55%),radial-gradient(circle,color-mix(in srgb,var(--tc) 55%,#111),#111 120%)}
+.scard .ic svg{width:36px;height:36px}
+.scard .sinfo{display:grid;gap:2px}
+.scard b{font-size:15px}
+.scard .tr{color:var(--tc);font-weight:700;font-size:11px}
+.scard p{margin:0;font-size:12.5px;opacity:.85;line-height:1.35}
+.scard .st{font-size:11.5px;opacity:.7}
+.scard .btn{grid-column:1/-1;min-height:36px}
+.scard .btn:disabled{opacity:.45;cursor:default}
+.tool.shopbtn{--tc:var(--hz);border-style:dashed}
 #photo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:13;width:min(720px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto;display:grid;gap:10px;
   background:radial-gradient(120% 80% at 30% 10%,var(--board2),var(--board));border:10px solid var(--wood);border-radius:8px;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #photo[hidden]{display:none}

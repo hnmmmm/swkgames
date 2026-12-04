@@ -1,5 +1,5 @@
 // 돈(코인), 산 무기, 스킬 트리, 학교를 부순 횟수. 이 브라우저에만 저장된다
-import { S } from './state.js?v=20261205015818';
+import { S } from './state.js?v=20261205045241';
 
 const SAVE = 'ss-save-v1';
 const base = { coins: 0, owned: ['ball', 'hammer'], clears: 0, bangsan: 0, secret: false, earned: 0, skills: {} };
@@ -11,7 +11,7 @@ let dirty = false, frac = 0;
 export const SKILLS = [
   { id: 'coin', branch: '수익', name: '돈벌이', max: 5, base: 800, desc: l => `부술 때 받는 코인 +${l * 15}%`, req: null },
   { id: 'debris', branch: '수익', name: '잔해 수당', max: 3, base: 1500, desc: l => `저절로 무너진 블록 코인 +${l * 40}%`, req: ['coin', 2] },
-  { id: 'clear', branch: '수익', name: '완파 보너스', max: 3, base: 2500, desc: l => `90% 완파 보너스 ${(3000 + l * 2500).toLocaleString('ko-KR')}코인`, req: ['debris', 1] },
+  { id: 'clear', branch: '수익', name: '완파 보너스', max: 3, base: 2500, desc: l => `90% 완파 보너스 ${(4000 + l * 3000).toLocaleString('ko-KR')}코인`, req: ['debris', 1] },
   { id: 'dmg', branch: '파괴', name: '파괴력', max: 5, base: 1000, desc: l => `모든 무기 피해 +${l * 10}%`, req: null },
   { id: 'rad', branch: '파괴', name: '폭발 범위', max: 3, base: 2000, desc: l => `모든 무기 범위 +${l * 7}%`, req: ['dmg', 2] },
   { id: 'cd', branch: '파괴', name: '쿨타임 감소', max: 5, base: 1500, desc: l => `모든 쿨타임 -${l * 8}%`, req: ['rad', 1] },
@@ -26,14 +26,14 @@ export const E = {
   lvl: id => st.skills[id] || 0,
   get coinMul() { return 1 + 0.15 * this.lvl('coin'); },
   get debrisMul() { return 1 + 0.4 * this.lvl('debris'); },
-  get clearBonus() { return 3000 + 2500 * this.lvl('clear'); },
+  get clearBonus() { return 4000 + 3000 * this.lvl('clear'); },
   get dmgMul() { return 1 + 0.1 * this.lvl('dmg'); },
   get radMul() { return 1 + 0.07 * this.lvl('rad'); },
   get cdMul() { return 1 - 0.08 * this.lvl('cd'); },
   owns: id => st.owned.includes(id) || (id === 'gas' && st.secret),
-  // 블록 값(원) → 코인. 벽 1칸 12코인, 기둥 25코인, 유리 3코인 (스킬로 늘어남)
+  // 블록 값(원) → 코인. 벽 1칸 약 17코인, 기둥 36코인, 유리 4코인 (스킬로 늘어남)
   earnWon(won) {
-    frac += won / 100000 * this.coinMul * (S.collapsing ? this.debrisMul : 1);
+    frac += won / 70000 * this.coinMul * (S.collapsing ? this.debrisMul : 1);
     if (frac >= 1) { const n = Math.floor(frac); frac -= n; st.coins += n; st.earned += n; S.coinTick = (S.coinTick || 0) + n; dirty = true; }
   },
   add(n) { st.coins += n; st.earned += n; dirty = true; },

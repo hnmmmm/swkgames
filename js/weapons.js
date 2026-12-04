@@ -1,16 +1,17 @@
 // 무기 10종
 import * as THREE from 'three';
 import RAPIER from 'rapier';
-import { S, rnd, clamp } from './state.js?v=20261205015818';
-import { scene, camera } from './engine.js?v=20261205015818';
-import { T } from './textures.js?v=20261205015818';
-import { damageAt, queryBlocks, hurt, removeDyn, castPick, groundPoint, wakeNear } from './school.js?v=20261205015818';
-import { knockTrees } from './city.js?v=20261205015818';
-import { dust, sparks, COL, shake, crash, tone, noise, loop, decal, fireFx, dustFx, glassSfx } from './fx.js?v=20261205015818';
+import { S, rnd, clamp } from './state.js?v=20261205045241';
+import { scene, camera } from './engine.js?v=20261205045241';
+import { T } from './textures.js?v=20261205045241';
+import { damageAt, queryBlocks, hurt, removeDyn, castPick, groundPoint, wakeNear } from './school.js?v=20261205045241';
+import { knockTrees } from './city.js?v=20261205045241';
+import { dust, sparks, COL, shake, crash, tone, noise, loop, decal, fireFx, dustFx, glassSfx } from './fx.js?v=20261205045241';
 
-import { FX, WARM, g, camFlat, std, toastFn, setToast, forEachDyn, push, mlight, flash, llight } from './wcore.js?v=20261205015818';
-import { MORE } from './weapons2.js?v=20261205015818';
-import { E } from './economy.js?v=20261205015818';
+import { FX, WARM, g, camFlat, std, toastFn, setToast, forEachDyn, push, mlight, flash, llight } from './wcore.js?v=20261205045241';
+import { MORE } from './weapons2.js?v=20261205045241';
+import { MORE3 } from './weapons3.js?v=20261205045241';
+import { E } from './economy.js?v=20261205045241';
 export { setToast };
 const V = new THREE.Vector3(), V2 = new THREE.Vector3();
 
@@ -452,11 +453,13 @@ const BASE = [
     update: updateLaser, deselect: laserOff, hold: { down: laserOn, up: laserOff } },
 ];
 BASE.forEach(w => { w.price = PRICE[w.id]; if (w.id === 'ball' || w.id === 'ufo') w.realtime = true; });
-export const WEAPONS = [...BASE, ...MORE].sort((a, b) => (a.secret ? 1 : 0) - (b.secret ? 1 : 0) || a.price - b.price);
+export const WEAPONS = [...BASE, ...MORE, ...MORE3].sort((a, b) => (a.secret ? 1 : 0) - (b.secret ? 1 : 0) || a.price - b.price);
 // 쿨타임(초). 누르고 있는 무기는 hold초까지 쓸 수 있고, 떼면 쿨타임
 const CD = {
   hammer: 0.6, soccer: 1.5, bowling: 2.5, melon: 3, bolt: 3, planes: 5, fist: 4, spring: 5, saw: 7, tail: 7, meteor: 8, foot: 8,
   roller: 10, dozer: 12, hail: 14, gravity: 18, tornado: 20, volcano: 25, hole: 25, termite: 30, tsunami: 35, quake: 40, gas: 60,
+  duck: 2, pinball: 2, flick: 1.2, goat: 4, yoyo: 5, piano: 5, bubbles: 6, frog: 5, top: 9, jelly: 9, robot: 10, march: 12, storm: 18, spikes: 16, sandstorm: 25, avalanche: 32, grid: 26, station: 40,
+  fan: [6, 3], water: [6, 3],
   sun: [6, 3], claw: [6, 3], magnet: [8, 4], ice: [5, 5], drill: [6, 6], laser: [5, 6], ufo: [8, 5],
 };
 WEAPONS.forEach(w => { const c = CD[w.id]; if (Array.isArray(c)) { w.holdMax = c[0]; w.cd = c[1]; } else w.cd = c || 0; });

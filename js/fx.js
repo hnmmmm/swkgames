@@ -1,7 +1,7 @@
 // 먼지·파편·불꽃 입자, 바닥 자국, 합성 효과음
 import * as THREE from 'three';
-import { scene, noAO } from './engine.js?v=20261205015818';
-import { rnd } from './state.js?v=20261205015818';
+import { scene, noAO } from './engine.js?v=20261205045241';
+import { rnd } from './state.js?v=20261205045241';
 
 function softDot() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -80,8 +80,27 @@ export function sparks(p, n, cols, speed, grav = 9) {
 export const shake = { v: 0 };
 // 타격감: 많이 부술수록 화면이 크게 흔들리고, 큰 한 방에는 잠깐 멈칫(히트스톱)과 번쩍임
 export const hit = { stop: 0, last: 0, at: new THREE.Vector3(), flash: () => {} };
+// 충격파 고리: 큰 충격이 퍼져 나가는 게 보이게
+const rings = [];
+const ringGeo = new THREE.RingGeometry(0.82, 1, 56).rotateX(-Math.PI / 2);
+export function shockwave(p, maxR, color = 0xfff1c9) {
+  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  m.position.set(p.x, Math.max(0.3, p.y + 0.3), p.z); scene.add(m); noAO.push(m);
+  rings.push({ m, t: 0, maxR });
+}
+export function fxTick(dt) {
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.t += dt;
+    const k = Math.min(1, r.t / 0.5);
+    r.m.scale.setScalar(1 + (r.maxR - 1) * (1 - (1 - k) ** 3));
+    r.m.material.opacity = 0.85 * (1 - k);
+    if (k >= 1) { scene.remove(r.m); r.m.material.dispose(); const j = noAO.indexOf(r.m); if (j >= 0) noAO.splice(j, 1); rings.splice(i, 1); }
+  }
+}
+let lastRing = 0;
 export function impact(p, n) {
   hit.at.set(p.x, p.y, p.z);
+  if (n >= 14 && performance.now() - lastRing > 180) { lastRing = performance.now(); shockwave(p, Math.min(26, 5 + n * 0.18)); }
   shake.v += Math.min(0.7, n * 0.035);
   const now = performance.now();
   if (n >= 10 && now - hit.last > 280) {

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261205015818">
+<link rel="stylesheet" href="css/style.css?v=20261205045241">
 <script type="importmap">
 {"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -79,6 +79,7 @@
   <div class="stat coin"><span>코인</span><b id="coins">0</b></div>
 </div>
 <div id="top" class="ingame">
+  <button class="btn sk" id="bshop">상점 B</button>
   <button class="btn sk" id="bskill">스킬 트리 K</button>
   <button class="btn" id="bq">그래픽 높음</button>
   <button class="btn" id="bslow">슬로모션 T</button>
@@ -109,6 +110,22 @@
   </div>
   <button type="button" class="btn go" id="phapply">우리 학교에 입히기</button>
 </section>
+<section id="shop" hidden>
+  <div class="skhead">
+    <h2 class="h">무기 상점</h2>
+    <span>보유 코인 <b id="shcoins">0</b> · 가진 무기 <b id="shcount">0</b></span>
+    <button class="btn" type="button" id="shclose">닫기 Esc</button>
+  </div>
+  <div class="row tight" id="shtabs">
+    <button type="button" class="btn sm" data-k="all">전체</button>
+    <button type="button" class="btn sm" data-k="common">일반</button>
+    <button type="button" class="btn sm" data-k="rare">레어</button>
+    <button type="button" class="btn sm" data-k="epic">에픽</button>
+    <button type="button" class="btn sm" data-k="legend">전설</button>
+    <button type="button" class="btn sm" data-k="secret">비밀</button>
+  </div>
+  <div id="shopgrid"></div>
+</section>
 <section id="skills" hidden>
   <div class="skhead">
     <h2 class="h">스킬 트리</h2>
@@ -124,6 +141,6 @@ addEventListener('error', e => { const m = document.getElementById('loadmsg'); i
 addEventListener('unhandledrejection', e => { const m = document.getElementById('loadmsg'); if (m) m.textContent = '오류: ' + (e.reason && e.reason.message || e.reason); });
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module" src="js/main.js?v=20261205015818"></script>
+<script type="module" src="js/main.js?v=20261205045241"></script>
 </body>
 </html>

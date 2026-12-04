@@ -1,12 +1,12 @@
 // 추가 무기 20종 + 비밀 무기 (제육볶음의 독가스 살포)
 import * as THREE from 'three';
-import { S, rnd, clamp } from './state.js?v=20261205015818';
-import { camera } from './engine.js?v=20261205015818';
-import { T } from './textures.js?v=20261205015818';
-import { damageAt, queryBlocks, hurt, removeDyn, castPick } from './school.js?v=20261205015818';
-import { knockTrees } from './city.js?v=20261205015818';
-import { dust, sparks, COL, shake, crash, tone, noise, loop, decal, fireFx, dustFx, bitFx, glassSfx } from './fx.js?v=20261205015818';
-import { FX, g, camFlat, std, basic, toastFn, forEachDyn, push, flash, mlight, llight, projectile, sweeper } from './wcore.js?v=20261205015818';
+import { S, rnd, clamp } from './state.js?v=20261205045241';
+import { camera } from './engine.js?v=20261205045241';
+import { T } from './textures.js?v=20261205045241';
+import { damageAt, queryBlocks, hurt, removeDyn, castPick } from './school.js?v=20261205045241';
+import { knockTrees } from './city.js?v=20261205045241';
+import { dust, sparks, COL, shake, crash, tone, noise, loop, decal, fireFx, dustFx, bitFx, glassSfx } from './fx.js?v=20261205045241';
+import { FX, g, camFlat, std, basic, toastFn, forEachDyn, push, flash, mlight, llight, projectile, sweeper } from './wcore.js?v=20261205045241';
 
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const C = h => new THREE.Color(h);
@@ -184,7 +184,8 @@ function holdBeam({ color, r1, r2, op, srcOff, every, onHit, light, sound, extra
       const p = castPick(); st.snd.set(0.12);
       const vis = !!p; for (const m of st.ms) m.visible = vis; if (st.ex) extra.show(st.ex, vis);
       if (!p) return;
-      aimBeam(st.ms, V.set(p.x + srcOff[0], p.y + srcOff[1], p.z + srcOff[2]), p);
+      const so = typeof srcOff === 'function' ? srcOff(p) : srcOff;
+      aimBeam(st.ms, V.set(p.x + so[0], p.y + so[1], p.z + so[2]), p);
       st.ms[1].scale.x = st.ms[1].scale.z = 0.85 + Math.random() * 0.3;
       llight.color.set(light); llight.position.copy(p).y += 1.5; llight.intensity = 250 + Math.random() * 150;
       if (st.ex) extra.update(st.ex, p, dt);
@@ -525,7 +526,7 @@ function tsunami(p) {
           if (b.state !== 0 || b.y > H - 2) continue;
           const along = (b.x - fx) * dx + (b.z - fz) * dz;
           if (along < -6 || along > 3 || Math.abs((b.x - fx) * rx + (b.z - fz) * rz) > Wd / 2) continue;
-          hurt(b, 28, dx * 14, 3, dz * 14);
+          hurt(b, 20, dx * 14, 3, dz * 14);
         }
         forEachDyn(b => { const along = (b.x - fx) * dx + (b.z - fz) * dz; if (along > -8 && along < 4 && b.y < H) push(b, dx * 30, 6, dz * 30, 0.1); });
         knockTrees(V.set(fx, 0, fz), 20, { x: dx * 10, z: dz * 10 });
@@ -605,3 +606,5 @@ export const MORE = [
   { id: 'tsunami', price: 24000, name: '쓰나미', hint: '카메라 쪽에서 거대한 파도가 학교를 휩쓸고 지나가', click: tsunami, icon: ic('<path d="M2 30c6-14 14-22 26-22 6 0 9 4 9 8-4-3-10-2-12 3 6-1 9 3 9 6-8-4-14 1-14 5z" fill="#2f86c9" stroke="#1a1a1a" stroke-width="2"/><path d="M2 34h36" stroke="#2f86c9" stroke-width="3"/>') },
   { id: 'gas', price: 0, secret: true, name: '제육볶음 독가스', hint: '비밀 무기: 제육볶음에서 독가스가 퍼져 학교가 통째로 녹아내려', click: gas, icon: ic('<ellipse cx="20" cy="27" rx="15" ry="6" fill="#232323"/><path d="M8 25h24" stroke="#b8401f" stroke-width="4"/><path d="M12 18c-3-4 2-6 0-10M20 18c-3-4 2-6 0-11M28 18c-3-4 2-6 0-10" fill="none" stroke="#7dff4a" stroke-width="3" stroke-linecap="round"/>') },
 ];
+
+export { holdBeam, lane, beamMesh, aimBeam };

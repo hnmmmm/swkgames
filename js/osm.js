@@ -1,6 +1,6 @@
 // 지도 데이터 가져오기 → 학교와 주변 동네 데이터로 바꾸기
 // 학교 건물 정보가 없으면 부지 안에 학교를 자동으로 짓고, 주변 건물이 적으면 동네를 만들어 채운다
-import { seeded, polyArea, inside, centroid, segDist, clamp } from './state.js?v=20261205015818';
+import { seeded, polyArea, inside, centroid, segDist, clamp } from './state.js?v=20261205045241';
 
 const SCH = /^(school|university|college|kindergarten)$/;
 

@@ -1,13 +1,13 @@
 // 학교 건물: 블록 생성, 물리 세계, 내구도(HP), 받침 계산(무너짐)
 import * as THREE from 'three';
 import RAPIER from 'rapier';
-import { S, rnd, polyArea, inside, clamp } from './state.js?v=20261205015818';
-import { scene, frame as frameCamera, camera } from './engine.js?v=20261205015818';
-import { T, boxMapped, windowMapped } from './textures.js?v=20261205015818';
-import { dust, shards, crash, glassSfx, shake, clearDecals, dustFx, bitFx, fireFx, sparks, COL, impact } from './fx.js?v=20261205015818';
+import { S, rnd, polyArea, inside, clamp } from './state.js?v=20261205045241';
+import { scene, frame as frameCamera, camera } from './engine.js?v=20261205045241';
+import { T, boxMapped, windowMapped } from './textures.js?v=20261205045241';
+import { dust, shards, crash, glassSfx, shake, clearDecals, dustFx, bitFx, fireFx, sparks, COL, impact } from './fx.js?v=20261205045241';
 const CHIP = [new THREE.Color(0xb7b0a4), new THREE.Color(0x8f877b), new THREE.Color(0xa4553c)];
-import { buildCity, knockTrees } from './city.js?v=20261205015818';
-import { E } from './economy.js?v=20261205015818';
+import { buildCity, knockTrees } from './city.js?v=20261205045241';
+import { E } from './economy.js?v=20261205045241';
 
 const ST = 0.32, T_ = 0.4, MAXC = 60, BUDGET = 6800;
 // 종류별 내구도. armor = 파편이 부딪혀도 이 정도 충격까지는 안 깨짐
